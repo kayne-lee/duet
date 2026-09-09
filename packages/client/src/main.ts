@@ -1,10 +1,6 @@
 import * as Y from 'yjs'
 import { WebsocketProvider } from 'y-websocket'
-import { EditorState } from '@codemirror/state'
-import { EditorView, keymap, lineNumbers, highlightActiveLine } from '@codemirror/view'
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
-import { javascript } from '@codemirror/lang-javascript'
-import { yCollab } from 'y-codemirror.next'
+import { createEditor } from './editor.ts'
 import {
   TEXT_KEY,
   EVENTS_KEY,
@@ -28,34 +24,7 @@ provider.awareness.setLocalStateField('user', {
   colorLight: color + '33',
 })
 
-// Tracked origins start empty and yCollab adds its own sync origin, so this manager
-// tracks exactly the local human's edits. The agent commits under AGENT_ORIGIN, which
-// is deliberately absent: Ctrl-Z is per-actor, not per-document.
-const undoManager = new Y.UndoManager(ytext, { trackedOrigins: new Set() })
-
-new EditorView({
-  parent: document.querySelector<HTMLDivElement>('#editor')!,
-  state: EditorState.create({
-    doc: ytext.toString(),
-    extensions: [
-      lineNumbers(),
-      highlightActiveLine(),
-      history(),
-      keymap.of([...defaultKeymap, ...historyKeymap]),
-      javascript(),
-      yCollab(ytext, provider.awareness, { undoManager }),
-      EditorView.theme(
-        {
-          '&': { backgroundColor: '#0e1116', color: '#d7dee8' },
-          '.cm-gutters': { backgroundColor: '#0e1116', color: '#4a5568', border: 'none' },
-          '.cm-activeLine': { backgroundColor: '#ffffff08' },
-          '.cm-content': { padding: '14px 0' },
-        },
-        { dark: true },
-      ),
-    ],
-  }),
-})
+createEditor(document.querySelector<HTMLDivElement>('#editor')!, ytext, provider.awareness)
 
 const connPill = document.querySelector<HTMLSpanElement>('#conn')!
 provider.on('status', ({ status }: { status: string }) => {
