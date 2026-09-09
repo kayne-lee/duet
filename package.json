@@ -1,0 +1,23 @@
+{
+  "name": "duet",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A coding agent that edits alongside you, not instead of you.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "dev:server": "npm run dev -w @duet/server",
+    "dev:client": "npm run dev -w @duet/client",
+    "agent": "npm run agent -w @duet/agent --",
+    "test": "vitest run",
+    "typecheck": "tsc -b"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
