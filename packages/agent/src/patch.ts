@@ -45,6 +45,14 @@ export type Decision =
   | { kind: 'apply'; hunk: Hunk; target: Range; rebasedLine: number }
   | { kind: 'reject'; hunk: Hunk; reason: string }
 
+const describeCollision = (current: string, edit: Range): string => {
+  const from = lineAt(current, edit.start)
+  // The range ends at the start of the following line, so step back inside it before
+  // naming the last line the human touched.
+  const to = lineAt(current, Math.max(edit.start, edit.end - 1))
+  return from === to ? `you were editing line ${from}` : `you were editing lines ${from}–${to}`
+}
+
 /** How far either side of the anchor to look before searching the whole document. */
 const SEARCH_WINDOW = 2000
 
@@ -101,11 +109,16 @@ export const planRebase = (doc: Y.Doc, ytext: Y.Text, snapshot: Capture, hunks: 
       const candidates = near.length > 0 ? near : occurrences(current, hunk.find)
       if (candidates.length === 1) start = candidates[0]!
       else {
+        // The usual reason the text is gone is that the human rewrote it. Say so, rather
+        // than reporting the symptom — the anchor still knows where to look.
+        const where: Range = { start: resolved.index, end: resolved.index + hunk.find.length }
+        const culprit = candidates.length === 0 ? humanEdits.find((r) => overlaps(r, where)) : undefined
         decisions.push({
           kind: 'reject',
           hunk,
-          reason:
-            candidates.length === 0
+          reason: culprit
+            ? describeCollision(current, culprit)
+            : candidates.length === 0
               ? 'the text it matched has changed'
               : 'the text it matched now appears in more than one place',
         })
@@ -117,16 +130,7 @@ export const planRebase = (doc: Y.Doc, ytext: Y.Text, snapshot: Capture, hunks: 
 
     const collision = humanEdits.find((r) => overlaps(r, target))
     if (collision) {
-      const from = lineAt(current, collision.start)
-      const to = lineAt(current, collision.end)
-      decisions.push({
-        kind: 'reject',
-        hunk,
-        reason:
-          from === to
-            ? `you were editing line ${from}`
-            : `you were editing lines ${from}–${to}`,
-      })
+      decisions.push({ kind: 'reject', hunk, reason: describeCollision(current, collision) })
       continue
     }
 
