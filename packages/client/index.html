@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>duet</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>duet</h1>
+      <p class="tagline">the agent is a peer in the document, not a process that overwrites it</p>
+      <span id="conn" class="pill">connecting…</span>
+    </header>
+    <main>
+      <div id="editor"></div>
+      <aside>
+        <section>
+          <h2>In the room</h2>
+          <ul id="peers"></ul>
+        </section>
+        <section>
+          <h2>Rebase log</h2>
+          <ul id="events"><li class="empty">No agent runs yet.</li></ul>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
