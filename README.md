@@ -13,7 +13,8 @@ document before applying it. The rule it enforces, in code and in tests:
 
 ```
 [duet] read 31 lines from room "demo"
-[duet] 3 hunk(s) · 4812 in / 291 out · 4608 cached
+[duet] 3 hunk(s)
+[duet] holding 4000ms — type into the file now
 [duet]   rejected hoist the magic number (line 25) — you were editing line 25
 [duet]   applied  use a template literal (line 21)
 [duet]   applied  annotate the parameter (line 3)
@@ -114,7 +115,8 @@ harness was deleting its own markers and blaming the agent for the loss.
 
 The frozen system prompt and the file body sit in front of the cache breakpoint; the
 instruction, the only part that changes between runs on one file, comes last. Repeat runs on
-the same document read the body from cache — the agent prints `cacheRead` on every run.
+the same document should therefore read the body from cache; the agent prints the input,
+output and cached token counts on every run, so it is visible rather than assumed.
 
 ## Layout
 
