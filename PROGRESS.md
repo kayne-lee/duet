@@ -25,3 +25,17 @@ Append-only. Newest entries at the bottom.
 - The suite immediately caught two things: an inserted line *above* a hunk is not a
   conflict (nothing of the human's would be overwritten), and the fuzz harness was
   deleting its own markers and blaming the agent.
+
+## M3 — the model half
+
+- Structured search/replace hunks from `claude-opus-5`, Zod-validated, with the file body
+  behind a cache breakpoint and the instruction after it.
+- `--stub` swaps in a canned patch so the rebase can be demonstrated without an API key.
+- **Unverified:** no `ANTHROPIC_API_KEY` was available in the environment this was built in,
+  so the live model call has never been executed. Everything downstream of it — the rebase,
+  the conflict policy, the relay, the editor — is exercised end to end with the stub.
+
+## M6 — README
+
+- Leads with the problem, then the four-step loop, then the conflict-policy table.
+- The quoted terminal output is from a real stub run, not illustrative.
