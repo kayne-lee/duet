@@ -1,4 +1,4 @@
-import type { PatchResponse } from './claude.ts'
+import type { PatchResponse } from './prompt.ts'
 
 /**
  * A canned patch against the sample document, for exercising the rebase without an API key.

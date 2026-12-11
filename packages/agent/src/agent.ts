@@ -3,6 +3,7 @@ import { WebsocketProvider } from 'y-websocket'
 import { TEXT_KEY, AGENT_ORIGIN, type AgentStatus } from './protocol.ts'
 import { capture, applyRebased, planRebase, type Hunk } from './patch.ts'
 import { requestPatch } from './claude.ts'
+import type { GeneratePatch } from './prompt.ts'
 
 const AGENT_COLOR = '#e0af68'
 
@@ -15,8 +16,10 @@ export interface RunOptions {
    * already opens this window; the flag just widens it enough to type into on purpose.
    */
   dwellMs?: number
-  /** Swap in a stub in tests and offline runs. */
-  generate?: typeof requestPatch
+  /** The model backend. Defaults to Claude; Ollama and the stub plug in here. */
+  generate?: GeneratePatch
+  /** The name other peers see on the agent's cursor. */
+  name?: string
 }
 
 export const run = async (opts: RunOptions): Promise<void> => {
@@ -31,7 +34,7 @@ export const run = async (opts: RunOptions): Promise<void> => {
     provider.awareness.setLocalStateField('status', status)
 
   provider.awareness.setLocalState({
-    user: { name: 'claude', color: AGENT_COLOR, colorLight: AGENT_COLOR + '33' },
+    user: { name: opts.name ?? 'claude', color: AGENT_COLOR, colorLight: AGENT_COLOR + '33' },
     status: 'reading' satisfies AgentStatus,
     instruction: opts.instruction,
   })
@@ -49,7 +52,7 @@ export const run = async (opts: RunOptions): Promise<void> => {
   console.log(`[duet] read ${snapshot.base.split('\n').length} lines from room "${opts.room}"`)
 
   setStatus('thinking')
-  const generate = opts.generate ?? requestPatch
+  const generate: GeneratePatch = opts.generate ?? ((req) => requestPatch(req))
   const { hunks, usage } = await generate({ file: snapshot.base, instruction: opts.instruction })
   console.log(
     `[duet] ${hunks.length} hunk(s) · ${usage.input} in / ${usage.output} out · ` +

@@ -39,3 +39,15 @@ Append-only. Newest entries at the bottom.
 
 - Leads with the problem, then the four-step loop, then the conflict-policy table.
 - The quoted terminal output is from a real stub run, not illustrative.
+
+## M3, local — Ollama backend
+
+- `--provider ollama` runs the model half against a local model, so the full loop (read,
+  model call, rebase, apply) has now executed with a real model rather than the stub. The
+  Claude call itself is still unverified.
+- First live run, qwen3.6 on a 24 GB Mac (about a third of the model on CPU): 2 hunks,
+  both applied, 544 in / 502 out, about two minutes. The resulting document was correct.
+- With thinking on, the same request ran past Node's five-minute header timeout. The
+  backend now sets `think: false` and streams the response.
+- qwen3.6 put both requested edits into one hunk spanning lines 1–23, despite the prompt
+  asking for small independent hunks. That hunk is all-or-nothing against a typing human.

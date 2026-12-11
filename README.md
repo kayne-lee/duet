@@ -87,8 +87,20 @@ npm run agent -- "extract the validation into a helper" --dwell 8000
 ```
 
 `--dwell` holds after reading so you have time to type into the file on purpose and watch the
-rebase happen. `--stub` swaps the model for a canned patch, which exercises the same rebase
-without an API key. `--room <name>` picks a room; the editor takes `?room=<name>`.
+rebase happen. `--room <name>` picks a room; the editor takes `?room=<name>`.
+
+No Anthropic account? Two other backends feed the same rebase:
+
+```bash
+npm run agent -- "extract the validation into a helper" --provider ollama --model qwen3.6
+npm run agent -- "anything" --stub
+```
+
+`--provider ollama` sends the same prompt and hunk schema to a local model through Ollama
+(`OLLAMA_HOST`, default `http://localhost:11434`; model from `--model` or `DUET_OLLAMA_MODEL`).
+Local models follow the "keep hunks small" instruction less reliably, and one large hunk is
+all-or-nothing against a typing human, so expect more rejections than with Claude. `--stub`
+skips the model entirely and applies a canned patch.
 
 ## Tests
 
@@ -124,7 +136,9 @@ output and cached token counts on every run, so it is visible rather than assume
 |---|---|
 | `packages/agent/src/patch.ts` | capture, rebase, conflict policy, apply |
 | `packages/agent/src/diff.ts` | line diff, for locating concurrent human edits |
-| `packages/agent/src/claude.ts` | the model call and the hunk schema |
+| `packages/agent/src/prompt.ts` | the prompt and the hunk schema, shared by every backend |
+| `packages/agent/src/claude.ts` | the Claude call, prompt-cached |
+| `packages/agent/src/ollama.ts` | the same request against a local model |
 | `packages/agent/src/agent.ts` | joining the room, presence, status |
 | `packages/client/src/editor.ts` | CodeMirror ↔ Yjs binding and per-actor undo |
 | `packages/server/src/index.ts` | the relay |
