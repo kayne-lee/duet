@@ -3,7 +3,7 @@
 A coding agent that edits **alongside** you, not instead of you.
 
 An LLM takes seconds to produce a patch. In a multiplayer editor, the human keeps typing for
-every one of those seconds — so the patch arrives written against a version of the file that
+every one of those seconds, so the patch arrives written against a version of the file that
 no longer exists. Most agents apply it anyway, and the human's keystrokes disappear.
 
 `duet` makes the agent a first-class CRDT peer that **rebases** its patch onto the live
@@ -14,8 +14,8 @@ document before applying it. The rule it enforces, in code and in tests:
 ```
 [duet] read 31 lines from room "demo"
 [duet] 3 hunk(s)
-[duet] holding 4000ms — type into the file now
-[duet]   rejected hoist the magic number (line 25) — you were editing line 25
+[duet] holding 4000ms: type into the file now
+[duet]   rejected hoist the magic number (line 25): you were editing line 25
 [duet]   applied  use a template literal (line 21)
 [duet]   applied  annotate the parameter (line 3)
 ```
@@ -28,13 +28,13 @@ and reported. The other two landed, rebased onto lines that had moved underneath
 The agent joins the same Yjs document as the browser tabs, over the same websocket relay. One
 run is four steps:
 
-**1. Capture — before the model call.** Read the file, and create a `Y.RelativePosition` for
+**1. Capture, before the model call.** Read the file, and create a `Y.RelativePosition` for
 the start of every line. A relative position names a place in the document by the character it
 sits beside rather than by an integer offset, so it survives insertions and deletions
 elsewhere. This is the whole trick, and the ordering is not negotiable: capture after the model
 call and there is nothing left to re-aim the patch with.
 
-**2. Think.** Claude (`claude-opus-5`) returns search/replace hunks as structured output —
+**2. Think.** Claude (`claude-opus-5`) returns search/replace hunks as structured output:
 `{ base_line, find, replace, summary }`. Search/replace rather than a line-number diff on
 purpose: the matched text is a second, content-based way to re-locate an edit once positions
 have moved. The system prompt tells the model it is not the only writer and that small
@@ -42,7 +42,7 @@ independent hunks survive collisions better than large ones.
 
 **3. Rebase.** For each hunk, resolve its anchor into the *current* document. If the anchor
 still points at the matched text, that is the target. If not, look for the text near the
-anchor, then anywhere — but only an unambiguous single match is accepted. Two candidates means
+anchor, then anywhere. Only an unambiguous single match is accepted. Two candidates means
 guessing, and guessing is how agents rewrite the wrong function.
 
 **4. Apply, or don't.** Diff the captured text against the live text to find what the human
@@ -54,7 +54,7 @@ That origin tag is also why undo behaves. The editor's `UndoManager` tracks the 
 origins and not the agent's, so Ctrl-Z is per-actor: undoing your own typing never rolls back
 the agent's edits, and the agent can never roll back yours.
 
-Throughout, the agent publishes to the awareness protocol — a named cursor, a selection over
+Throughout, the agent publishes to the awareness protocol: a named cursor, a selection over
 the region it is about to write, and a status (`reading` → `thinking` → `patching`). You can
 watch it work, and type over it on purpose if you disagree.
 
@@ -66,10 +66,10 @@ Every hunk resolves to exactly one of:
 | Outcome | When |
 |---|---|
 | applied | the anchor resolved and nothing the human touched overlaps it |
-| rejected — *you were editing line N* | the human changed the text the hunk targets |
-| rejected — *line N no longer exists* | the anchor was deleted outright |
-| rejected — *appears in more than one place* | the match is ambiguous after the rebase |
-| rejected — *overlaps another hunk* | two hunks in one patch contest the same range |
+| rejected: *you were editing line N* | the human changed the text the hunk targets |
+| rejected: *line N no longer exists* | the anchor was deleted outright |
+| rejected: *appears in more than one place* | the match is ambiguous after the rebase |
+| rejected: *overlaps another hunk* | two hunks in one patch contest the same range |
 
 ## Running it
 
@@ -79,7 +79,7 @@ npm run dev:server          # the relay, on ws://localhost:1234
 npm run dev:client          # the editor, on http://localhost:5173
 ```
 
-Open `http://localhost:5173` in two tabs — they are already co-editing. Then, with
+Open `http://localhost:5173` in two tabs. They are already co-editing. Then, with
 `ANTHROPIC_API_KEY` set:
 
 ```bash
@@ -96,8 +96,8 @@ without an API key. `--room <name>` picks a room; the editor takes `?room=<name>
 npm test
 ```
 
-The suite is the argument. Each test follows the shape of the bug — the agent reads, the human
-types, the patch lands — and asserts what the human ends up with:
+The suite is the argument. Each test follows the shape of the bug (the agent reads, the human
+types, the patch lands) and asserts what the human ends up with:
 
 - a patch still lands after the human inserts lines above its target, on a line number that
   has moved
@@ -108,7 +108,7 @@ types, the patch lands — and asserts what the human ends up with:
 - the editor's undo rolls back the human without rolling back the agent
 
 Two findings came straight out of writing it: a line inserted *above* a hunk is not a conflict
-at all — nothing of the human's would be overwritten — and the first version of the fuzz
+at all, since nothing of the human's would be overwritten, and the first version of the fuzz
 harness was deleting its own markers and blaming the agent for the loss.
 
 ## Prompt caching
@@ -131,12 +131,12 @@ output and cached token counts on every run, so it is visible rather than assume
 
 The relay is written out rather than pulled in: the published y-websocket server package is
 built against a Yjs 14 prerelease, and mixing it with the Yjs 13 the editor and agent use
-silently corrupted updates on the way in — rooms accepted writes and then served the original
+silently corrupted updates on the way in: rooms accepted writes and then served the original
 document to the next peer to connect.
 
 ## Non-goals
 
-No persistence: rooms live in memory. One document, not a repo. No hand-rolled CRDT internals —
+No persistence: rooms live in memory. One document, not a repo. No hand-rolled CRDT internals:
 `yjs` supplies relative positions, undo scoping and transactions; the novel code here is the
 rebase and the tests that hold it to its promise.
 

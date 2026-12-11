@@ -57,7 +57,7 @@ export const run = async (opts: RunOptions): Promise<void> => {
   )
 
   if (opts.dwellMs) {
-    console.log(`[duet] holding ${opts.dwellMs}ms — type into the file now`)
+    console.log(`[duet] holding ${opts.dwellMs}ms: type into the file now`)
     await new Promise((r) => setTimeout(r, opts.dwellMs))
   }
 
@@ -74,7 +74,7 @@ export const run = async (opts: RunOptions): Promise<void> => {
     console.log(
       event.outcome === 'applied'
         ? `[duet]   applied  ${event.summary} (${where})`
-        : `[duet]   rejected ${event.summary} (${where}) — ${event.reason}`,
+        : `[duet]   rejected ${event.summary} (${where}): ${event.reason}`,
     )
   }
 

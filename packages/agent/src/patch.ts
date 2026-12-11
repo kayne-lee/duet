@@ -50,7 +50,7 @@ const describeCollision = (current: string, edit: Range): string => {
   // The range ends at the start of the following line, so step back inside it before
   // naming the last line the human touched.
   const to = lineAt(current, Math.max(edit.start, edit.end - 1))
-  return from === to ? `you were editing line ${from}` : `you were editing lines ${from}–${to}`
+  return from === to ? `you were editing line ${from}` : `you were editing lines ${from} to ${to}`
 }
 
 /** How far either side of the anchor to look before searching the whole document. */
