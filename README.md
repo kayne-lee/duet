@@ -148,6 +148,19 @@ built against a Yjs 14 prerelease, and mixing it with the Yjs 13 the editor and 
 silently corrupted updates on the way in: rooms accepted writes and then served the original
 document to the next peer to connect.
 
+## The site
+
+`site/` is a one-page explainer with a live demo. The demo runs the real rebase from
+`packages/agent/src/patch.ts` in the browser, with two Yjs peers in the page and a fixed patch
+in place of the model.
+
+```bash
+cd site && npm install && npm run dev
+```
+
+It deploys to Vercel as a Vite project with `site` as the root directory. It installs and
+builds from that folder alone.
+
 ## Non-goals
 
 No persistence: rooms live in memory. One document, not a repo. No hand-rolled CRDT internals:
