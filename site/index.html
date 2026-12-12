@@ -4,105 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>duet: an agent that edits while you type</title>
-<meta name="description" content="duet is a coding agent that joins your editor as a collaborator. It rebases its patch onto the file as it is now, and drops any edit that would overwrite what you just typed.">
-<meta name="theme-color" content="#f4f6f9">
+<meta name="description" content="duet is a coding agent that joins your editor as a Yjs peer. Its patch is rebased onto the file as it is when the patch lands, and any edit that would overwrite your typing is dropped.">
+<meta name="theme-color" content="#f3f6fb">
 <meta property="og:type" content="website">
 <meta property="og:title" content="duet: an agent that edits while you type">
 <meta property="og:description" content="A coding agent that rebases its patch onto the live document, so none of your keystrokes are lost to its write.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<header class="top">
-  <div class="col bar">
-    <a class="brand" href="/" aria-label="duet home">
-      <span class="carets" aria-hidden="true"><i></i><i></i></span>duet
-    </a>
+<header class="top wrap">
+  <a class="brand" href="/" aria-label="duet home"><span class="mark" aria-hidden="true"><i></i><i></i></span>duet</a>
+  <nav aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#run-it">Run it</a>
     <a href="https://github.com/kayne-lee/duet">GitHub</a>
-  </div>
+  </nav>
 </header>
 
-<main>
-  <section class="col hero">
-    <h1>Keep typing while the agent edits.</h1>
-    <p class="lede">duet is a coding agent that joins your editor as a collaborator. A model takes seconds to write a patch, and you keep typing the whole time. duet moves the patch onto the file as it is when the patch arrives, and drops any edit that would overwrite what you just typed.</p>
-    <p class="actions">
-      <a class="btn" href="#run-it">Run it locally</a>
-      <a class="link" href="https://github.com/kayne-lee/duet">Read the source</a>
-    </p>
+<main class="wrap">
+  <section class="hero">
+    <h1>Keep typing.<br>The agent's patch is rebased around you.</h1>
+    <p class="lede">duet is a coding agent that joins your editor as a Yjs peer. A model takes seconds to write a patch, and you keep typing the whole time. duet moves the patch onto the file as it is when the patch lands, and drops any edit that would overwrite what you just typed.</p>
+    <p class="actions"><a class="btn" href="#run-it">Run it locally</a><a class="ghost" href="https://github.com/kayne-lee/duet">Read the source</a></p>
   </section>
 
-  <section class="demo" aria-labelledby="demo-title">
-    <div class="demo-grid">
-      <div class="sheet">
-        <div class="sheet-head">
-          <span>config.js</span>
-          <span class="who"><i class="you"></i>you <i class="agent"></i>agent</span>
-        </div>
-        <div id="editor"></div>
-      </div>
-      <aside class="panel">
-        <h2 id="demo-title">Try it here</h2>
-        <p>Press <b>Run the agent</b>, then type in the file before the timer runs out. The agent has three edits queued, for lines 3, 21 and 25.</p>
-        <ul class="tries">
-          <li>Change line 25 and that edit is dropped.</li>
-          <li>Add a line near the top and the other edits still land, one line lower.</li>
-          <li>Afterwards, Cmd-Z or Ctrl-Z undoes your typing and leaves the agent's edits.</li>
-        </ul>
-        <div class="controls">
-          <button type="button" class="btn" id="run">Run the agent</button>
-          <button type="button" class="link" id="reset">Reset the file</button>
-        </div>
-        <p id="status" role="status" aria-live="polite"></p>
-        <ol id="log" aria-label="What happened to each edit"></ol>
-      </aside>
+  <section class="pipeline" id="how" aria-label="One run, in order">
+    <div class="stage"><b>1</b><span>Anchor every line</span></div>
+    <div class="wire" aria-hidden="true"></div>
+    <div class="stage"><b>2</b><span>Ask the model</span></div>
+    <div class="wire" aria-hidden="true"></div>
+    <div class="stage"><b>3</b><span>Move each edit</span></div>
+    <div class="wire" aria-hidden="true"></div>
+    <div class="stage"><b>4</b><span>Write it</span><span class="alt">or drop it</span></div>
+  </section>
+
+  <section class="bench" aria-labelledby="try">
+    <div class="frame">
+      <div class="frame-head"><span>config.js</span><span class="key"><i class="you"></i>you <i class="agent"></i>agent</span></div>
+      <div id="editor"></div>
     </div>
-    <p class="col note">Both sides run in this page as two Yjs peers. The model is swapped for a fixed patch. The rebase is duet's own code.</p>
+    <div class="panel">
+      <h2 id="try">Try it</h2>
+      <p>Run the agent, then type in the file before the timer ends. The agent has three edits queued, for lines 3, 21 and 25.</p>
+      <ul class="tries">
+        <li>Change line 25 and that edit is dropped.</li>
+        <li>Add a line at the top and the other edits still land, one line lower.</li>
+        <li>Afterwards, Cmd-Z or Ctrl-Z undoes your typing and keeps the agent's edits.</li>
+      </ul>
+      <div class="controls">
+        <button type="button" class="btn" id="run">Run the agent</button>
+        <button type="button" class="ghost" id="reset">Reset the file</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <ol id="log" aria-label="What happened to each edit"></ol>
+    </div>
   </section>
+  <p class="note">Both sides run in this page as two Yjs peers. The model is swapped for a fixed patch. The rebase is duet's own code.</p>
 
-  <section class="col sec">
+  <section class="spec">
     <h2>Why agents lose your keystrokes</h2>
     <p>An agent reads the file, waits a few seconds for the model, then writes its patch. If someone else is editing the same document, the file it read is gone by then. Most agents write over it anyway, and whatever was typed in those seconds disappears.</p>
     <p>duet holds one rule, in the code and in the tests: nothing you type is ever lost to an agent's write.</p>
   </section>
 
-  <section class="col sec">
+  <section class="spec">
     <h2>What happens in one run</h2>
     <ol class="steps">
-      <li>
-        <h3>Anchor every line</h3>
-        <p>Before the model is called, duet records a Yjs relative position for the start of each line. A relative position points at a character, not a number, so it still finds its place after text is added or removed elsewhere.</p>
-      </li>
-      <li>
-        <h3>Ask the model</h3>
-        <p>Claude, or a local model through Ollama, returns small search-and-replace edits. The text being replaced is a second way to find each edit's place if the lines have moved.</p>
-      </li>
-      <li>
-        <h3>Move each edit</h3>
-        <p>Each anchor is looked up in the file as it is now. If the text there no longer matches, duet searches nearby, then the whole file. It only accepts a single match. Two matches would mean guessing.</p>
-      </li>
-      <li>
-        <h3>Write it or drop it</h3>
-        <p>duet compares the file it read with the file now to see what you changed. Any edit that touches those ranges is dropped and reported. The rest are written in one transaction tagged as the agent's.</p>
-      </li>
+      <li><h3>Anchor every line</h3><p>Before the model is called, duet records a Yjs relative position for the start of each line. A relative position points at a character, not a number, so it still finds its place after text is added or removed elsewhere.</p></li>
+      <li><h3>Ask the model</h3><p>Claude, or a local model through Ollama, returns small search-and-replace edits. The text being replaced is a second way to find each edit's place if the lines have moved.</p></li>
+      <li><h3>Move each edit</h3><p>Each anchor is looked up in the file as it is now. If the text there no longer matches, duet searches nearby, then the whole file. It only accepts a single match. Two matches would mean guessing.</p></li>
+      <li><h3>Write it or drop it</h3><p>duet compares the file it read with the file now to see what you changed. Any edit that touches those ranges is dropped and reported. The rest are written in one transaction tagged as the agent's.</p></li>
     </ol>
   </section>
 
-  <section class="col sec">
-    <h2>When you both touch the same line</h2>
-    <p>You win. A dropped edit costs the agent one retry. A lost keystroke costs your trust in the tool. Every edit ends one of these ways:</p>
-    <table class="outcomes">
+  <section class="spec">
+    <h2>Who wins a conflict</h2>
+    <p>You do. A dropped edit costs the agent one retry. A lost keystroke costs your trust in the tool. Every edit ends one of these ways:</p>
+    <table>
       <tbody>
-        <tr><th scope="row" class="ok">Applied</th><td>Its place was found and nothing you changed overlaps it.</td></tr>
-        <tr><th scope="row">Dropped</th><td>You were editing the text it targets.</td></tr>
-        <tr><th scope="row">Dropped</th><td>The line it was aimed at was deleted.</td></tr>
-        <tr><th scope="row">Dropped</th><td>The text it replaces now appears in more than one place.</td></tr>
-        <tr><th scope="row">Dropped</th><td>It overlaps another edit in the same patch.</td></tr>
+        <tr><th scope="row" class="ok">applied</th><td>Its place was found and nothing you changed overlaps it.</td></tr>
+        <tr><th scope="row">dropped</th><td>You were editing the text it targets.</td></tr>
+        <tr><th scope="row">dropped</th><td>The line it was aimed at was deleted.</td></tr>
+        <tr><th scope="row">dropped</th><td>The text it replaces now appears in more than one place.</td></tr>
+        <tr><th scope="row">dropped</th><td>It overlaps another edit in the same patch.</td></tr>
       </tbody>
     </table>
-    <p>The same tag that marks the agent's writes keeps undo separate. Your undo history holds only your edits, so undoing never takes back the agent's work, and the agent can never undo yours.</p>
+    <p>The tag on the agent's writes also keeps undo separate. Your undo history holds only your edits, so undoing never takes back the agent's work, and the agent can never undo yours.</p>
   </section>
 
-  <section class="col sec" id="run-it">
+  <section class="spec" id="run-it">
     <h2>Run it</h2>
     <p>Start the relay and the editor, then open the editor in two tabs. They share one document.</p>
 <pre><code>npm install
@@ -115,7 +105,7 @@ npm run agent -- "..." --stub</code></pre>
     <p>The first uses Claude and needs an Anthropic API key. The second uses a local model through Ollama. The third skips the model and applies a fixed patch.</p>
   </section>
 
-  <section class="col sec">
+  <section class="spec">
     <h2>What the tests check</h2>
     <p>Each test follows the same story: the agent reads, you type, the patch lands. Then it checks what you end up with.</p>
     <ul class="checks">
@@ -128,7 +118,7 @@ npm run agent -- "..." --stub</code></pre>
   </section>
 </main>
 
-<footer class="col foot">
+<footer class="foot wrap">
   <p>MIT licence. Built with Yjs and CodeMirror.</p>
   <a href="https://github.com/kayne-lee/duet">github.com/kayne-lee/duet</a>
 </footer>

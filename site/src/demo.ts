@@ -4,6 +4,8 @@ import { EditorState } from '@codemirror/state'
 import { EditorView, keymap, lineNumbers } from '@codemirror/view'
 import { defaultKeymap } from '@codemirror/commands'
 import { javascript } from '@codemirror/lang-javascript'
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
+import { tags as t } from '@lezer/highlight'
 import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next'
 import { capture, planRebase, applyRebased, type Hunk, type Decision } from '@duet/agent/patch.ts'
 import { TEXT_KEY } from '@duet/agent/protocol.ts'
@@ -30,8 +32,15 @@ const HUNKS: Hunk[] = [
 ]
 
 const THINK_SECONDS = 8
-const YOU = { name: 'you', color: '#0f7f88', colorLight: '#0f7f8826' }
-const AGENT = { name: 'agent', color: '#b7791f', colorLight: '#e0af6855' }
+/** Each page sets the two voices' colours in CSS (--you, --you-wash, --agent, --agent-wash). */
+const voice = (name: string, fallback: string, fallbackWash: string) => {
+  const css = getComputedStyle(document.documentElement)
+  const color = css.getPropertyValue(`--${name}`).trim() || fallback
+  const colorLight = css.getPropertyValue(`--${name}-wash`).trim() || fallbackWash
+  return { name, color, colorLight }
+}
+let YOU = { name: 'you', color: '#0f7f88', colorLight: '#0f7f8826' }
+let AGENT = { name: 'agent', color: '#b7791f', colorLight: '#e0af6855' }
 
 interface Peer {
   doc: Y.Doc
@@ -68,20 +77,33 @@ const connect = (a: Peer, b: Peer): (() => void) => {
   return () => unhooks.forEach((off) => off())
 }
 
-const theme = EditorView.theme({
+const makeTheme = () => EditorView.theme({
   '&': { maxHeight: 'var(--editor-max)', fontSize: '14px', backgroundColor: 'var(--sheet)' },
   '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.6' },
-  '.cm-content': { padding: '16px 0', caretColor: YOU.color },
+  '.cm-content': { padding: '16px 0', caretColor: YOU.color, fontVariantLigatures: 'none' },
   '.cm-gutters': { backgroundColor: 'var(--sheet)', color: 'var(--faint)', border: 'none' },
   '.cm-lineNumbers .cm-gutterElement': { padding: '0 14px 0 18px' },
   '&.cm-focused': { outline: 'none' },
   '.cm-cursor': { borderLeftColor: YOU.color, borderLeftWidth: '2px' },
-  '.cm-ySelectionInfo': { fontFamily: 'var(--sans)', fontSize: '12px', padding: '1px 5px', opacity: '1' },
+  '.cm-ySelectionInfo': { fontFamily: 'var(--sans)', fontSize: '12px', padding: '1px 5px', opacity: '1', color: 'var(--label-ink, #fff)' },
 })
+
+/** Token colours come from the page too, with quiet defaults that suit a light sheet. */
+const highlight = HighlightStyle.define([
+  { tag: [t.keyword, t.operatorKeyword, t.modifier], color: 'var(--tok-keyword, #7c3aed)' },
+  { tag: [t.string, t.special(t.string)], color: 'var(--tok-string, #0f766e)' },
+  { tag: [t.number, t.bool, t.null], color: 'var(--tok-number, #b45309)' },
+  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--tok-function, inherit)' },
+  { tag: [t.comment], color: 'var(--tok-comment, #94a3b8)', fontStyle: 'italic' },
+  { tag: [t.propertyName], color: 'var(--tok-property, inherit)' },
+])
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
 export const mountDemo = (): void => {
+  YOU = voice('you', YOU.color, YOU.colorLight)
+  AGENT = voice('agent', AGENT.color, AGENT.colorLight)
+  const theme = makeTheme()
   const editorEl = $('#editor')
   const runBtn = $<HTMLButtonElement>('#run')
   const resetBtn = $<HTMLButtonElement>('#reset')
@@ -123,6 +145,7 @@ export const mountDemo = (): void => {
           lineNumbers(),
           keymap.of([...yUndoManagerKeymap, ...defaultKeymap]),
           javascript(),
+          syntaxHighlighting(highlight),
           yCollab(you.text, you.awareness, { undoManager }),
           theme,
           EditorView.contentAttributes.of({ 'aria-label': 'Sample file, editable' }),

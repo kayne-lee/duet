@@ -158,8 +158,8 @@ in place of the model.
 cd site && npm install && npm run dev
 ```
 
-It deploys to Vercel as a Vite project with `site` as the root directory. It installs and
-builds from that folder alone.
+It deploys to Vercel from the repository root: `vercel.json` installs and builds inside
+`site/` only, and the build pulls the rebase code in from `packages/agent`.
 
 ## Non-goals
 

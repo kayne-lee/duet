@@ -15,4 +15,7 @@ export default defineConfig({
     // build works when only this folder's dependencies are installed, as on Vercel.
     dedupe: ['yjs', 'y-protocols'],
   },
+  // The page is one bundle on purpose: the demo is the page. CodeMirror plus Yjs is about
+  // 170 kB gzipped, just past Vite's default warning size.
+  build: { chunkSizeWarningLimit: 700 },
 })

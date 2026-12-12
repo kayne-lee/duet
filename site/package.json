@@ -10,9 +10,11 @@
   "dependencies": {
     "@codemirror/commands": "^6.9.0",
     "@codemirror/lang-javascript": "^6.2.4",
+    "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.5.2",
     "@codemirror/view": "^6.39.1",
-    "@fontsource-variable/recursive": "^5.3.1",
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
     "y-codemirror.next": "^0.3.6",
     "y-protocols": "^1.0.6",
     "yjs": "^13.6.32"
